@@ -1,0 +1,60 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String?  @unique
+  isGuest   Boolean  @default(true)
+  quota     Int      @default(10)
+  quotaUsed Int      @default(0)
+  createdAt DateTime @default(now())
+
+  lessonPlans LessonPlan[]
+}
+
+model Textbook {
+  id            String  @id @default(cuid())
+  version       String
+  grade         Int
+  semester      String
+  unitNumber    Int
+  unitTitle     String
+  lessonTitle   String
+  songName      String
+  keySignature  String?
+  timeSignature String?
+
+  lessonPlans LessonPlan[]
+
+  @@unique([version, grade, semester, unitNumber, lessonTitle])
+}
+
+model LessonPlan {
+  id              String   @id @default(cuid())
+  userId          String
+  textbookId      String
+  batchId         String
+  sectionConfig   Json
+  markdownContent String?  @db.Text
+  status          String   @default("pending")
+  tokenCost       Int?
+  inputSnapshot   Json?
+  modelName       String?
+  promptVersion   String?
+  errorMessage    String?  @db.Text
+  durationMs      Int?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user     User     @relation(fields: [userId], references: [id])
+  textbook Textbook @relation(fields: [textbookId], references: [id])
+
+  @@index([batchId])
+  @@index([userId])
+}
